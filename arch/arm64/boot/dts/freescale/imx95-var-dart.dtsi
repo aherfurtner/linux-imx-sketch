@@ -142,6 +142,7 @@
 
 		simple-audio-card,cpu {
 			sound-dai = <&sai3>;
+			clocks = <&scmi_clk IMX95_CLK_SAI3>;
 		};
 	};
 
