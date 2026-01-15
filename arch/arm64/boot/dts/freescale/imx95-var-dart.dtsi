@@ -119,9 +119,9 @@
 
 	sound-wm8904 {
 		compatible = "simple-audio-card";
-		simple-audio-card,bitclock-master = <&codec_dai>;
+		simple-audio-card,bitclock-master = <&dai_linkmaster>;
 		simple-audio-card,format = "i2s";
-		simple-audio-card,frame-master = <&codec_dai>;
+		simple-audio-card,frame-master = <&dai_linkmaster>;
 		simple-audio-card,mclk-fs = <256>;
 		simple-audio-card,name = "wm8904-audio";
 		simple-audio-card,routing =
@@ -136,13 +136,14 @@
 			"Headphone", "Headphone Jack",
 			"Line", "Line In Jack";
 
-		codec_dai: simple-audio-card,codec {
+		simple-audio-card,codec {
 			sound-dai = <&wm8904>;
+			system-clock-id = <1>; /* WM8904_CLK_MCLK */
 		};
 
-		simple-audio-card,cpu {
+		dai_linkmaster: simple-audio-card,cpu {
 			sound-dai = <&sai3>;
-			clocks = <&scmi_clk IMX95_CLK_SAI3>;
+			system-clock-id = <1>; /* FSL_SAI_CLK_MAST1 */
 		};
 	};
 
@@ -271,6 +272,11 @@
 	#sound-dai-cells = <0>;
 	pinctrl-names = "default";
 	pinctrl-0 = <&pinctrl_sai3>;
+	clocks = <&scmi_clk IMX95_CLK_BUSWAKEUP>, <&dummy>,
+		 <&scmi_clk IMX95_CLK_SAI3>, <&dummy>, <&dummy>,
+		 <&scmi_clk IMX95_CLK_AUDIOPLL1>,
+		 <&scmi_clk IMX95_CLK_AUDIOPLL2>;
+	clock-names = "bus", "mclk0", "mclk1", "mclk2", "mclk3", "pll8k", "pll11k";
 	assigned-clocks = <&scmi_clk IMX95_CLK_AUDIOPLL1_VCO>,
 			  <&scmi_clk IMX95_CLK_AUDIOPLL2_VCO>,
 			  <&scmi_clk IMX95_CLK_AUDIOPLL1>,
@@ -278,9 +284,9 @@
 			  <&scmi_clk IMX95_CLK_SAI3>;
 	assigned-clock-parents = <0>, <0>, <0>, <0>,
 				 <&scmi_clk IMX95_CLK_AUDIOPLL1>;
-	assigned-clock-rates = <3932160000>,
-			       <3612672000>, <393216000>,
-			       <361267200>, <12288000>;
+	assigned-clock-rates = <3932160000>, <3612672000>,
+			       <393216000>, <361267200>,
+			       <12288000>;
 	fsl,sai-mclk-direction-output;
 	status = "okay";
 };
